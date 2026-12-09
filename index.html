@@ -107,6 +107,10 @@
     <div class="month-label" id="detail-month"></div>
     <button onclick="changeDetailMonth(1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg></button>
   </div>
+  <div class="detail-search">
+    <input type="search" id="detail-search" placeholder="搜尋所選月份的備註或類別"
+           aria-label="搜尋所選月份的備註或類別" oninput="renderDetail()">
+  </div>
   <div class="detail-filters" id="detail-filters"></div>
   <div class="tx-list" id="tx-list"></div>
 </div>

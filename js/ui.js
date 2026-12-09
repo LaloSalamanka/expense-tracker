@@ -303,6 +303,13 @@ function renderDetail() {
     data = data.filter(e => e.cardId === state.detailFilter);
   }
 
+  const query = document.getElementById('detail-search').value.trim().toLowerCase();
+  if (query) {
+    data = data.filter(e =>
+      [e.note, e.category].some(value => String(value ?? '').toLowerCase().includes(query))
+    );
+  }
+
   // Sort by date descending (newest first)
   data.sort((a, b) => b.date.localeCompare(a.date));
 
