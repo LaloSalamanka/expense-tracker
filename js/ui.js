@@ -61,9 +61,9 @@ function setInputType(type) {
   document.querySelectorAll('.type-btn').forEach(b => b.classList.toggle('active', b.dataset.type === type));
   document.getElementById('payment-selector').style.display = type === 'income' ? 'none' : '';
   renderCategoryGrid();
+  document.getElementById('calculator').classList.toggle('income', type === 'income');
+  document.getElementById('amount-submit').textContent = type === 'income' ? '記收入' : '記帳';
   updateAmountDisplay();
-  buildNumpad();
-  updateBillingIndicator();
 }
 
 function renderPaymentChips() {
@@ -99,24 +99,21 @@ const MAX_AMOUNT_DIGITS = 7;
 const AMOUNT_OPERATORS = /([+−×÷])/;
 
 function buildNumpad() {
-  const isIncome = state.inputType === 'income';
   const keys = [
     '7', '8', '9', '÷',
     '4', '5', '6', '×',
     '1', '2', '3', '−',
-    'C', '0', '.', '+',
+    '0', '.', '=', '+',
   ];
-  const labels = { '÷': '除', '×': '乘', '−': '減', '+': '加', '.': '小數點', C: '清除金額' };
-  const buttons = keys.map(key => {
+  const labels = { '÷': '除', '×': '乘', '−': '減', '+': '加', '.': '小數點', '=': '等於' };
+  document.getElementById('numpad').innerHTML = keys.map(key => {
     const label = labels[key] ? ` aria-label="${labels[key]}"` : '';
-    const controlClass = AMOUNT_OPERATORS.test(key) || key === 'C' ? ' calc-control' : '';
-    return `<button class="num-btn${controlClass}"${label} onclick="numInput('${key}')">${key}</button>`;
+    if (key === '=') {
+      return `<button type="button" class="num-btn calc-equals"${label} onclick="applyAmountCalculation()">=</button>`;
+    }
+    const operatorClass = AMOUNT_OPERATORS.test(key) ? ' calc-operator' : '';
+    return `<button type="button" class="num-btn${operatorClass}"${label} onclick="numInput('${key}')">${key}</button>`;
   }).join('');
-  document.getElementById('numpad').innerHTML = buttons + `
-    <button class="num-btn del" aria-label="刪除一位" onclick="numInput('del')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 4H8l-7 8 7 8h13a2 2 0 002-2V6a2 2 0 00-2-2z"/><line x1="18" y1="9" x2="12" y2="15"/><line x1="12" y1="9" x2="18" y2="15"/></svg></button>
-    <button class="num-btn calc-control" aria-label="等於" onclick="applyAmountCalculation()">=</button>
-    <button class="num-btn confirm${isIncome ? ' income' : ''}" onclick="submitExpense()">${isIncome ? '記收入' : '記帳'}</button>
-  `;
 }
 
 function numInput(key) {
