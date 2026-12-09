@@ -1,6 +1,7 @@
 // ===== GLOBAL STATE =====
 const state = {
   amount: '',
+  amountCalculated: false,
   inputType: 'expense',
   selectedCardId: 'cash',
   selectedCategory: '餐飲',
@@ -94,32 +95,110 @@ function selectCategory(name) {
   document.querySelectorAll('.cat-btn').forEach(b => b.classList.toggle('active', b.dataset.name === name));
 }
 
+const MAX_AMOUNT_DIGITS = 7;
+const AMOUNT_OPERATORS = /([+−×÷])/;
+
 function buildNumpad() {
   const isIncome = state.inputType === 'income';
-  const keys = ['7','8','9','4','5','6','1','2','3','⌫','0','✓'];
-  document.getElementById('numpad').innerHTML = keys.map(k => {
-    if (k === '⌫') return `<button class="num-btn del" onclick="numInput('del')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 4H8l-7 8 7 8h13a2 2 0 002-2V6a2 2 0 00-2-2z"/><line x1="18" y1="9" x2="12" y2="15"/><line x1="12" y1="9" x2="18" y2="15"/></svg></button>`;
-    if (k === '✓') return `<button class="num-btn confirm${isIncome ? ' income' : ''}" onclick="submitExpense()">${isIncome ? '記收入' : '記帳'}</button>`;
-    return `<button class="num-btn" onclick="numInput('${k}')">${k}</button>`;
+  const keys = [
+    '7', '8', '9', '÷',
+    '4', '5', '6', '×',
+    '1', '2', '3', '−',
+    'C', '0', '.', '+',
+  ];
+  const labels = { '÷': '除', '×': '乘', '−': '減', '+': '加', '.': '小數點', C: '清除金額' };
+  const buttons = keys.map(key => {
+    const label = labels[key] ? ` aria-label="${labels[key]}"` : '';
+    const controlClass = AMOUNT_OPERATORS.test(key) || key === 'C' ? ' calc-control' : '';
+    return `<button class="num-btn${controlClass}"${label} onclick="numInput('${key}')">${key}</button>`;
   }).join('');
+  document.getElementById('numpad').innerHTML = buttons + `
+    <button class="num-btn del" aria-label="刪除一位" onclick="numInput('del')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 4H8l-7 8 7 8h13a2 2 0 002-2V6a2 2 0 00-2-2z"/><line x1="18" y1="9" x2="12" y2="15"/><line x1="12" y1="9" x2="18" y2="15"/></svg></button>
+    <button class="num-btn calc-control" aria-label="等於" onclick="applyAmountCalculation()">=</button>
+    <button class="num-btn confirm${isIncome ? ' income' : ''}" onclick="submitExpense()">${isIncome ? '記收入' : '記帳'}</button>
+  `;
 }
 
 function numInput(key) {
-  if (key === 'del') state.amount = state.amount.slice(0, -1);
-  else if (state.amount.length < 7) state.amount += key;
+  const expression = state.amount;
+  if (key === 'C') {
+    state.amount = '';
+  } else if (key === 'del') {
+    state.amount = expression.slice(0, -1);
+  } else if (AMOUNT_OPERATORS.test(key)) {
+    if (!expression) return;
+    const last = expression.slice(-1);
+    state.amount = AMOUNT_OPERATORS.test(last) ? expression.slice(0, -1) + key : expression + key;
+  } else {
+    const draft = state.amountCalculated ? '' : expression;
+    const operand = draft.split(AMOUNT_OPERATORS).pop();
+    const [whole, fraction] = operand.split('.');
+    if (key === '.') {
+      if (fraction !== undefined) return;
+      state.amount = draft + (operand ? '.' : '0.');
+    } else {
+      if (fraction === undefined && whole.length >= MAX_AMOUNT_DIGITS) return;
+      if (fraction?.length >= 2) return;
+      state.amount = whole === '0' && fraction === undefined ? draft.slice(0, -1) + key : draft + key;
+    }
+  }
+  state.amountCalculated = false;
+  updateAmountDisplay();
+}
+
+function calculateAmount() {
+  const tokens = state.amount.split(AMOUNT_OPERATORS);
+  if (!tokens[0] || !tokens[tokens.length - 1]) {
+    showToast(state.amount ? '請輸入完整算式' : '請輸入金額', true);
+    return null;
+  }
+
+  // Work in cents and finish the current term before adding or subtracting it.
+  let total = 0;
+  let term = Math.round(Number(tokens[0]) * 100);
+  for (let i = 1; i < tokens.length; i += 2) {
+    const operator = tokens[i];
+    const operand = Math.round(Number(tokens[i + 1]) * 100);
+    if (operator === '×') {
+      term = term * operand / 100;
+    } else if (operator === '÷') {
+      if (operand === 0) { showToast('除數不能為 0', true); return null; }
+      term = term * 100 / operand;
+    } else {
+      total += term;
+      term = operator === '+' ? operand : -operand;
+    }
+  }
+  const cents = total + term;
+  const rounded = Math.round(Number(cents.toPrecision(15)));
+  if (cents < 0) { showToast('金額不能小於 0', true); return null; }
+  if (!Number.isFinite(rounded) || rounded >= 10 ** MAX_AMOUNT_DIGITS * 100) {
+    showToast('金額最多可輸入 7 位整數', true);
+    return null;
+  }
+  return rounded / 100;
+}
+
+function applyAmountCalculation() {
+  const amount = calculateAmount();
+  if (amount === null) return;
+  state.amount = String(amount);
+  state.amountCalculated = true;
   updateAmountDisplay();
 }
 
 function updateAmountDisplay() {
   const el = document.getElementById('amount-display');
   const isIncome = state.inputType === 'income';
-  if (!state.amount) {
-    el.textContent = isIncome ? '+$0' : '$0';
-    el.className = 'value empty' + (isIncome ? ' income' : '');
+  const isExpression = AMOUNT_OPERATORS.test(state.amount);
+  if (isExpression) {
+    el.textContent = state.amount.replace(/[+−×÷]/g, ' $& ');
   } else {
-    el.textContent = (isIncome ? '+$' : '$') + Number(state.amount).toLocaleString();
-    el.className = 'value' + (isIncome ? ' income' : '');
+    const [whole, fraction] = state.amount.split('.');
+    const formatted = Number(whole).toLocaleString() + (fraction === undefined ? '' : '.' + fraction);
+    el.textContent = (isIncome ? '+$' : '$') + formatted;
   }
+  el.className = 'value' + (state.amount ? '' : ' empty') + (isIncome ? ' income' : '') + (isExpression ? ' expression' : '');
   updateBillingIndicator();
 }
 
@@ -164,11 +243,13 @@ function updateBillingIndicator() {
 }
 
 function submitExpense() {
-  if (!state.amount || state.amount === '0') { showToast('請輸入金額', true); return; }
+  const amount = calculateAmount();
+  if (amount === null) return;
+  if (amount === 0) { showToast('請輸入大於 0 的金額', true); return; }
   const isIncome = state.inputType === 'income';
   const entryData = {
     date: document.getElementById('date-picker').value,
-    amount: Number(state.amount),
+    amount,
     category: isIncome ? state.selectedIncomeCategory : state.selectedCategory,
     note: document.getElementById('note-input').value.trim(),
     type: isIncome ? 'income' : 'expense',
@@ -176,6 +257,7 @@ function submitExpense() {
   if (!isIncome) entryData.cardId = state.selectedCardId;
   const entry = addExpense(entryData);
   state.amount = '';
+  state.amountCalculated = false;
   document.getElementById('note-input').value = '';
   updateAmountDisplay();
   showToast(isIncome ? `已記錄收入 +$${entry.amount.toLocaleString()}` : `已記錄 $${entry.amount.toLocaleString()}`);

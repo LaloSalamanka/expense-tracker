@@ -74,8 +74,12 @@ html, body {
 .amount-display { text-align:center; padding:24px 0 16px; }
 .amount-display .label { font-size:13px; color:var(--text2); margin-bottom:8px; min-height:24px; }
 .amount-display .value {
-  font-family:'JetBrains Mono',monospace; font-size:48px; font-weight:600;
+  font-family:'JetBrains Mono',monospace; font-size:clamp(30px, 9vw, 48px); font-weight:600;
   letter-spacing:-2px; color:var(--text); min-height:60px;
+}
+.amount-display .value.expression {
+  padding:0 16px; font-size:clamp(22px, 6vw, 32px);
+  letter-spacing:0; overflow-wrap:anywhere;
 }
 .amount-display .value.empty { color:var(--text3); }
 .amount-display .value.income { color:var(--accent); }
@@ -132,18 +136,20 @@ html, body {
 
 /* ===== Numpad ===== */
 .numpad {
-  display:grid; grid-template-columns:repeat(3,1fr); gap:1px;
+  display:grid; grid-template-columns:repeat(4,1fr); gap:1px;
   padding:0 16px 12px; background:var(--border);
   border-radius:var(--radius); overflow:hidden;
 }
 .num-btn {
   background:var(--surface); border:none; color:var(--text);
   font-family:'JetBrains Mono',monospace; font-size:22px; font-weight:500;
-  padding:16px 0; cursor:pointer; transition:background .1s;
+  min-height:44px; padding:8px 0; cursor:pointer; transition:background .1s;
   display:flex; align-items:center; justify-content:center;
 }
+.num-btn.calc-control { background:var(--surface2); }
 .num-btn:active { background:var(--surface3); }
 .num-btn.confirm {
+  grid-column:span 2;
   background:var(--accent); color:#fff;
   font-family:'Noto Sans TC',sans-serif; font-size:16px; font-weight:700;
 }
