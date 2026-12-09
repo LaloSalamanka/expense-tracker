@@ -341,6 +341,13 @@ function changeDetailMonth(delta) {
   renderDetail();
 }
 
+function clearDetailSearch() {
+  const search = document.getElementById('detail-search');
+  search.value = '';
+  search.focus();
+  renderDetail();
+}
+
 function renderDetail() {
   const dy = state.detailMonth.getFullYear();
   const dm = state.detailMonth.getMonth();

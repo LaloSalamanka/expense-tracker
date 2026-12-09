@@ -1,11 +1,11 @@
-const CACHE_NAME = 'expense-tracker-v11';
+const CACHE_NAME = 'expense-tracker-v12';
 const ASSETS = [
   './',
   './index.html',
-  './css/style.css?v=11',
+  './css/style.css?v=12',
   './js/data.js',
   './js/firebase.js',
-  './js/ui.js?v=10',
+  './js/ui.js?v=12',
   './manifest.json',
 ];
 
