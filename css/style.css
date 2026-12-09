@@ -176,6 +176,32 @@ html, body {
 .num-btn:active, .amount-submit:active { filter:brightness(.88); }
 .calculator button:focus-visible { outline:2px solid var(--calc-action); outline-offset:2px; }
 
+@media (min-width: 800px) {
+  #page-input { --input-layout-width: min(864px, calc(100% - 48px)); }
+  #page-input .page-header {
+    width:var(--input-layout-width); margin:0 auto; padding:28px 0 16px;
+  }
+  .input-layout {
+    display:grid; grid-template-columns:minmax(0, 1.15fr) minmax(0, 1fr);
+    gap:24px; align-items:start;
+    width:var(--input-layout-width); margin:0 auto 24px;
+  }
+  .input-details {
+    min-width:0; padding:16px;
+    background:var(--surface); border:1px solid #dde2df; border-radius:20px;
+    box-shadow:0 4px 14px rgba(20, 48, 39, .06);
+  }
+  .input-details .type-toggle { margin:0 0 12px; }
+  .input-details .payment-selector,
+  .input-details .category-grid { padding-inline:0; }
+  .input-details .category-grid { grid-template-columns:repeat(4, minmax(0,1fr)); }
+  .input-details .cat-btn { background:var(--surface2); overflow-wrap:anywhere; }
+  .input-details .cat-btn.active { background:var(--accent-dim); }
+  .input-details .cat-add-btn { background:var(--surface); }
+  .input-details .note-row { padding:0; }
+  .input-layout .calculator { width:100%; max-width:none; margin:0; }
+}
+
 /* ===== Billing Tag ===== */
 .billing-tag {
   display:inline-flex; align-items:center; gap:4px;

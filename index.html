@@ -11,7 +11,7 @@
 <link rel="manifest" href="manifest.json">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/style.css?v=10">
+<link rel="stylesheet" href="css/style.css?v=11">
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
@@ -71,33 +71,37 @@
 <!-- PAGE 1: 記帳 -->
 <div class="page active" id="page-input">
   <div class="page-header">記帳</div>
-  <div class="type-toggle" id="type-toggle">
-    <button class="type-btn active" data-type="expense" onclick="setInputType('expense')">支出</button>
-    <button class="type-btn" data-type="income" onclick="setInputType('income')">收入</button>
-  </div>
-  <div class="payment-selector" id="payment-selector"></div>
-  <div class="category-grid" id="category-grid"></div>
-  <div class="note-row">
-    <input type="date" class="date-picker" id="date-picker">
-    <input type="text" class="note-input" id="note-input" placeholder="備註（選填）" maxlength="30">
-  </div>
-  <section class="calculator" id="calculator" aria-labelledby="amount-label">
-    <div class="amount-display">
-      <div class="amount-toolbar">
-        <h2 id="amount-label">金額</h2>
-        <div class="amount-edit">
-          <button type="button" aria-label="清除金額" onclick="numInput('C')">清除</button>
-          <button type="button" aria-label="刪除一位" onclick="numInput('del')">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 5H9l-7 7 7 7h12V5Z"/><path d="m12 9 6 6m0-6-6 6"/></svg>
-          </button>
-        </div>
+  <div class="input-layout">
+    <div class="input-details">
+      <div class="type-toggle" id="type-toggle">
+        <button class="type-btn active" data-type="expense" onclick="setInputType('expense')">支出</button>
+        <button class="type-btn" data-type="income" onclick="setInputType('income')">收入</button>
       </div>
-      <div class="value empty" id="amount-display" role="status">$0</div>
-      <div class="amount-billing" id="billing-indicator"></div>
+      <div class="payment-selector" id="payment-selector"></div>
+      <div class="category-grid" id="category-grid"></div>
+      <div class="note-row">
+        <input type="date" class="date-picker" id="date-picker">
+        <input type="text" class="note-input" id="note-input" placeholder="備註（選填）" maxlength="30">
+      </div>
     </div>
-    <div class="numpad" id="numpad" role="group" aria-label="金額鍵盤"></div>
-    <button type="button" class="amount-submit" id="amount-submit" onclick="submitExpense()">記帳</button>
-  </section>
+    <section class="calculator" id="calculator" aria-labelledby="amount-label">
+      <div class="amount-display">
+        <div class="amount-toolbar">
+          <h2 id="amount-label">金額</h2>
+          <div class="amount-edit">
+            <button type="button" aria-label="清除金額" onclick="numInput('C')">清除</button>
+            <button type="button" aria-label="刪除一位" onclick="numInput('del')">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 5H9l-7 7 7 7h12V5Z"/><path d="m12 9 6 6m0-6-6 6"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="value empty" id="amount-display" role="status">$0</div>
+        <div class="amount-billing" id="billing-indicator"></div>
+      </div>
+      <div class="numpad" id="numpad" role="group" aria-label="金額鍵盤"></div>
+      <button type="button" class="amount-submit" id="amount-submit" onclick="submitExpense()">記帳</button>
+    </section>
+  </div>
 </div>
 
 <!-- PAGE 2: 報表 -->
@@ -120,7 +124,7 @@
     <button onclick="changeDetailMonth(1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg></button>
   </div>
   <div class="detail-search">
-    <input type="search" id="detail-search" placeholder="搜尋所選月份的備註或類別"
+    <input type="search" id="detail-search" placeholder="搜尋所選月份的備註"
            aria-label="搜尋所選月份的備註或類別" oninput="renderDetail()">
   </div>
   <div class="detail-filters" id="detail-filters"></div>
