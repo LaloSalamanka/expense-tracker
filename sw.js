@@ -1,26 +1,29 @@
-const CACHE_NAME = 'expense-tracker-v8';
+const CACHE_NAME = 'expense-tracker-v9';
 const ASSETS = [
   './',
   './index.html',
-  './css/style.css',
+  './css/style.css?v=9',
   './js/data.js',
   './js/firebase.js',
-  './js/ui.js',
+  './js/ui.js?v=9',
   './manifest.json',
 ];
 
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(ASSETS)));
-  self.skipWaiting();
+  const requests = ASSETS.map(url => new Request(url, { cache: 'reload' }));
+  e.waitUntil(caches.open(CACHE_NAME)
+    .then(cache => cache.addAll(requests))
+    .then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', e => {
   e.waitUntil(
-    caches.keys().then(keys =>
-      Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k)))
-    )
+    caches.keys()
+      .then(keys => Promise.all(keys
+        .filter(key => key.startsWith('expense-tracker-') && key !== CACHE_NAME)
+        .map(key => caches.delete(key))))
+      .then(() => self.clients.claim())
   );
-  self.clients.claim();
 });
 
 // Network-first: always try to fetch latest, fall back to cache when offline
